@@ -7,6 +7,9 @@ import { Input } from '@/components/ui/input.jsx'
 import { Label } from '@/components/ui/label.jsx'
 import { Textarea } from '@/components/ui/textarea.jsx'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select.jsx'
+import Dashboard from './components/Dashboard'
+import VitrineProfissionais from './components/VitrineProfissionais'
+import GestaoFinanceira from './components/GestaoFinanceira'
 import {
   Building2,
   Users,
@@ -43,78 +46,6 @@ import {
 import './App.css'
 
 const API_BASE_URL = 'https://j6h5i7cgdge5.manus.space/api';
-
-// Mock data para a Vitrine de Profissionais
-const mockProfessionals = [
-  {
-    id: '1',
-    nome: 'João Silva',
-    profissao: 'Pedreiro',
-    especialidades: ['Alvenaria', 'Fundação', 'Acabamento'],
-    avaliacao: 4.8,
-    totalAvaliacoes: 127,
-    telefone: '(11) 99999-1234',
-    email: 'joao.silva@email.com',
-    localizacao: 'São Paulo, SP',
-    disponibilidade: 'Disponível',
-    certificacoes: ['NR-18', 'Técnico em Edificações'],
-    projetos_concluidos: 45,
-    foto: '/api/placeholder/150/150',
-    descricao: 'Pedreiro experiente com mais de 10 anos de atuação em obras residenciais e comerciais.',
-    preco_medio: 'R$ 200-300/dia'
-  },
-  {
-    id: '2',
-    nome: 'Maria Santos',
-    profissao: 'Arquiteta',
-    especialidades: ['Projetos Residenciais', 'Design de Interiores', 'Sustentabilidade'],
-    avaliacao: 4.9,
-    totalAvaliacoes: 89,
-    telefone: '(11) 98888-5678',
-    email: 'maria.santos@arquitetura.com',
-    localizacao: 'São Paulo, SP',
-    disponibilidade: 'Ocupada',
-    certificacoes: ['CAU/SP', 'LEED Green Associate'],
-    projetos_concluidos: 78,
-    foto: '/api/placeholder/150/150',
-    descricao: 'Arquiteta especializada em projetos sustentáveis e design contemporâneo.',
-    preco_medio: 'R$ 150-200/m²'
-  },
-  {
-    id: '3',
-    nome: 'Carlos Oliveira',
-    profissao: 'Eletricista',
-    especialidades: ['Instalações Residenciais', 'Automação', 'Energia Solar'],
-    avaliacao: 4.7,
-    totalAvaliacoes: 156,
-    telefone: '(11) 97777-9012',
-    email: 'carlos.eletricista@email.com',
-    localizacao: 'São Paulo, SP',
-    disponibilidade: 'Disponível',
-    certificacoes: ['NR-10', 'Técnico em Eletrotécnica'],
-    projetos_concluidos: 92,
-    foto: '/api/placeholder/150/150',
-    descricao: 'Eletricista qualificado com expertise em sistemas modernos e energia renovável.',
-    preco_medio: 'R$ 180-250/dia'
-  },
-  {
-    id: '4',
-    nome: 'Ana Costa',
-    profissao: 'Pintora',
-    especialidades: ['Pintura Residencial', 'Textura', 'Decorativa'],
-    avaliacao: 4.6,
-    totalAvaliacoes: 73,
-    telefone: '(11) 96666-3456',
-    email: 'ana.pintora@email.com',
-    localizacao: 'São Paulo, SP',
-    disponibilidade: 'Disponível',
-    certificacoes: ['Curso Técnico em Pintura'],
-    projetos_concluidos: 34,
-    foto: '/api/placeholder/150/150',
-    descricao: 'Pintora especializada em acabamentos de alta qualidade e técnicas decorativas.',
-    preco_medio: 'R$ 120-180/dia'
-  }
-];
 
 // Mock data para imóveis/obras
 const mockProperties = [
@@ -162,7 +93,7 @@ const mockProperties = [
 
 function App() {
   const [activeModule, setActiveModule] = useState('dashboard')
-  const [userType, setUserType] = useState('profissional')
+  const [userType, setUserType] = useState('Profissional')
   const [projects, setProjects] = useState([])
   const [quotes, setQuotes] = useState([])
   const [newProjectName, setNewProjectName] = useState('')
@@ -173,14 +104,6 @@ function App() {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState(null)
   
-  // Estados para a Vitrine de Profissionais
-  const [professionals, setProfessionals] = useState(mockProfessionals)
-  const [filteredProfessionals, setFilteredProfessionals] = useState(mockProfessionals)
-  const [searchTerm, setSearchTerm] = useState('')
-  const [selectedProfession, setSelectedProfession] = useState('todos')
-  const [selectedLocation, setSelectedLocation] = useState('todos')
-  const [selectedAvailability, setSelectedAvailability] = useState('todos')
-  
   // Estados para Vitrine de Imóveis
   const [properties, setProperties] = useState(mockProperties)
   const [selectedProperty, setSelectedProperty] = useState(null)
@@ -189,36 +112,6 @@ function App() {
     fetchProjects()
     fetchQuotes()
   }, [])
-
-  useEffect(() => {
-    filterProfessionals()
-  }, [searchTerm, selectedProfession, selectedLocation, selectedAvailability, professionals])
-
-  const filterProfessionals = () => {
-    let filtered = professionals
-
-    if (searchTerm) {
-      filtered = filtered.filter(prof => 
-        prof.nome.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        prof.profissao.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        prof.especialidades.some(esp => esp.toLowerCase().includes(searchTerm.toLowerCase()))
-      )
-    }
-
-    if (selectedProfession !== 'todos') {
-      filtered = filtered.filter(prof => prof.profissao === selectedProfession)
-    }
-
-    if (selectedLocation !== 'todos') {
-      filtered = filtered.filter(prof => prof.localizacao.includes(selectedLocation))
-    }
-
-    if (selectedAvailability !== 'todos') {
-      filtered = filtered.filter(prof => prof.disponibilidade === selectedAvailability)
-    }
-
-    setFilteredProfessionals(filtered)
-  }
 
   const fetchProjects = async () => {
     setLoading(true)
@@ -385,12 +278,8 @@ function App() {
     }
   }
 
-  const handleInviteProfessional = (professionalId, professionalName) => {
-    alert(`Convite enviado para ${professionalName}!\n\nPrezado(a) ${professionalName},\n\nA ConstroiVerse iniciará uma obra em São Paulo no mês de outubro e está buscando profissionais qualificados para colaborar em nosso projeto. Seu perfil na ConstroiVerse chamou nossa atenção.\n\nGostaríamos de convidá-lo(a) para conhecer mais sobre este projeto e discutir uma possível oportunidade de colaboração. Poderíamos agendar uma reunião para apresentar os detalhes e entender como suas habilidades podem agregar valor à nossa equipe?\n\nAgradecemos seu tempo e interesse.\n\nAtenciosamente,\nEquipe ConstroiVerse`)
-  }
-
   const userModules = {
-    profissional: [
+    Profissional: [
       { id: 'dashboard', name: 'Dashboard', icon: <BarChart3 className="w-4 h-4" /> },
       { id: 'projetos', name: 'Projetos', icon: <FileText className="w-4 h-4" /> },
       { id: 'orcamentos', name: 'Orçamentos', icon: <Calculator className="w-4 h-4" /> },
@@ -398,7 +287,7 @@ function App() {
       { id: 'vitrine-profissionais', name: 'Vitrine de Profissionais', icon: <Users className="w-4 h-4" /> },
       { id: 'financeiro', name: 'Financeiro', icon: <DollarSign className="w-4 h-4" /> }
     ],
-    loja: [
+    Loja: [
       { id: 'dashboard', name: 'Dashboard', icon: <BarChart3 className="w-4 h-4" /> },
       { id: 'vendas', name: 'Vendas', icon: <Store className="w-4 h-4" /> },
       { id: 'orcamentos', name: 'Orçamentos', icon: <Calculator className="w-4 h-4" /> },
@@ -406,13 +295,13 @@ function App() {
       { id: 'estoque', name: 'Estoque', icon: <Briefcase className="w-4 h-4" /> },
       { id: 'financeiro', name: 'Financeiro', icon: <DollarSign className="w-4 h-4" /> }
     ],
-    cliente: [
+    Cliente: [
       { id: 'dashboard', name: 'Dashboard', icon: <BarChart3 className="w-4 h-4" /> },
       { id: 'projetos', name: 'Meus Projetos', icon: <FileText className="w-4 h-4" /> },
       { id: 'vitrine-profissionais', name: 'Profissionais', icon: <Users className="w-4 h-4" /> },
       { id: 'vitrine-imoveis', name: 'Imóveis', icon: <Home className="w-4 h-4" /> }
     ],
-    construtora: [
+    Construtora: [
       { id: 'dashboard', name: 'Dashboard', icon: <BarChart3 className="w-4 h-4" /> },
       { id: 'projetos', name: 'Projetos', icon: <FileText className="w-4 h-4" /> },
       { id: 'obras', name: 'Obras', icon: <HardHat className="w-4 h-4" /> },
@@ -422,394 +311,343 @@ function App() {
     ]
   }
 
-  const renderDashboard = () => (
+  const renderProjects = () => (
     <div className="space-y-6">
       {loading && <div className="text-center text-blue-500">Carregando...</div>}
       {error && <div className="text-center text-red-500">Erro: {error}</div>}
       
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        <Card className="hover:shadow-lg transition-shadow">
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Projetos Ativos</CardTitle>
-            <FileText className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{projects.length}</div>
-            <p className="text-xs text-muted-foreground">
-              <TrendingUp className="inline w-3 h-3 mr-1" />
-              +12% este mês
-            </p>
-          </CardContent>
-        </Card>
-        
-        <Card className="hover:shadow-lg transition-shadow">
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Orçamentos Pendentes</CardTitle>
-            <Calculator className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{quotes.filter(q => q.status === 'Solicitado').length}</div>
-            <p className="text-xs text-muted-foreground">Aguardando resposta</p>
-          </CardContent>
-        </Card>
-        
-        <Card className="hover:shadow-lg transition-shadow">
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Obras em Andamento</CardTitle>
-            <HardHat className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{projects.filter(p => p.status === 'Em Andamento').length}</div>
-            <p className="text-xs text-muted-foreground">Projetos ativos</p>
-          </CardContent>
-        </Card>
-        
-        <Card className="hover:shadow-lg transition-shadow">
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">IA Processando</CardTitle>
-            <Brain className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{iaAnalysisResult ? 1 : 0}</div>
-            <p className="text-xs text-muted-foreground">Análise de materiais</p>
-          </CardContent>
-        </Card>
-      </div>
-
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <Card>
-          <CardHeader>
-            <CardTitle>Projetos Recentes</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-4">
-              {projects.slice(0, 3).map((project) => (
-                <div key={project.id} className="flex items-center justify-between p-3 border rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
-                  <div className="flex-1">
-                    <h4 className="font-medium">{project.nome_projeto}</h4>
-                    <p className="text-sm text-muted-foreground">{project.cliente?.nome || 'N/A'}</p>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <Badge variant={project.status === 'Concluído' ? 'default' : 'secondary'}>
-                      {project.status}
-                    </Badge>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader>
-            <CardTitle>Orçamentos Recentes</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-4">
-              {quotes.slice(0, 3).map((quote) => (
-                <div key={quote.id} className="flex items-center justify-between p-3 border rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
-                  <div className="flex-1">
-                    <h4 className="font-medium">{quote.loja?.nome_fantasia || 'N/A'}</h4>
-                    <p className="text-sm text-muted-foreground">{quote.projeto?.nome || 'N/A'}</p>
-                  </div>
-                  <div className="text-right">
-                    <div className="font-medium">{quote.valor_total ? `R$ ${quote.valor_total.toFixed(2)}` : 'N/A'}</div>
-                    <Badge variant={quote.status === 'Aceito' ? 'default' : 'secondary'} className="text-xs">
-                      {quote.status}
-                    </Badge>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </CardContent>
-        </Card>
-      </div>
-    </div>
-  )
-
-  const renderVitrineProfissionais = () => (
-    <div className="space-y-6">
-      <div className="flex justify-between items-center">
-        <h2 className="text-2xl font-bold">Vitrine de Profissionais</h2>
-        <Button onClick={() => alert('Funcionalidade de cadastro de profissional não implementada.')}>
-          <Plus className="w-4 h-4 mr-2" />
-          Cadastrar Perfil
-        </Button>
-      </div>
-
-      {/* Filtros */}
       <Card>
         <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Filter className="w-5 h-5" />
-            Filtros de Busca
+          <CardTitle className="flex items-center">
+            <Plus className="w-5 h-5 mr-2" />
+            Novo Projeto
           </CardTitle>
         </CardHeader>
-        <CardContent>
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-            <div className="space-y-2">
-              <Label htmlFor="search">Buscar</Label>
+        <CardContent className="space-y-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <Label htmlFor="projectName">Nome do Projeto</Label>
               <Input
-                id="search"
-                placeholder="Nome, profissão ou especialidade..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
+                id="projectName"
+                value={newProjectName}
+                onChange={(e) => setNewProjectName(e.target.value)}
+                placeholder="Digite o nome do projeto"
               />
             </div>
-            <div className="space-y-2">
-              <Label htmlFor="profession">Profissão</Label>
-              <Select value={selectedProfession} onValueChange={setSelectedProfession}>
-                <SelectTrigger>
-                  <SelectValue placeholder="Todas as profissões" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="todos">Todas as profissões</SelectItem>
-                  <SelectItem value="Pedreiro">Pedreiro</SelectItem>
-                  <SelectItem value="Arquiteta">Arquiteta</SelectItem>
-                  <SelectItem value="Eletricista">Eletricista</SelectItem>
-                  <SelectItem value="Pintora">Pintora</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="location">Localização</Label>
-              <Select value={selectedLocation} onValueChange={setSelectedLocation}>
-                <SelectTrigger>
-                  <SelectValue placeholder="Todas as regiões" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="todos">Todas as regiões</SelectItem>
-                  <SelectItem value="São Paulo">São Paulo</SelectItem>
-                  <SelectItem value="Rio de Janeiro">Rio de Janeiro</SelectItem>
-                  <SelectItem value="Belo Horizonte">Belo Horizonte</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="availability">Disponibilidade</Label>
-              <Select value={selectedAvailability} onValueChange={setSelectedAvailability}>
-                <SelectTrigger>
-                  <SelectValue placeholder="Todas" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="todos">Todas</SelectItem>
-                  <SelectItem value="Disponível">Disponível</SelectItem>
-                  <SelectItem value="Ocupada">Ocupada</SelectItem>
-                </SelectContent>
-              </Select>
+            <div>
+              <Label htmlFor="projectClient">Cliente</Label>
+              <Input
+                id="projectClient"
+                value={newProjectClient}
+                onChange={(e) => setNewProjectClient(e.target.value)}
+                placeholder="Nome do cliente"
+              />
             </div>
           </div>
+          <div>
+            <Label htmlFor="projectDescription">Descrição</Label>
+            <Textarea
+              id="projectDescription"
+              value={newProjectDescription}
+              onChange={(e) => setNewProjectDescription(e.target.value)}
+              placeholder="Descreva o projeto..."
+              rows={3}
+            />
+          </div>
+          <Button 
+            onClick={handleCreateProject} 
+            disabled={loading || !newProjectName || !newProjectDescription}
+            className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700"
+          >
+            <Plus className="w-4 h-4 mr-2" />
+            Criar Projeto
+          </Button>
         </CardContent>
       </Card>
 
-      {/* Lista de Profissionais */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {filteredProfessionals.map((professional) => (
-          <Card key={professional.id} className="hover:shadow-lg transition-all duration-300 hover:scale-105">
-            <CardHeader className="text-center">
-              <div className="w-20 h-20 mx-auto bg-gray-200 rounded-full flex items-center justify-center mb-4">
-                <Users className="w-10 h-10 text-gray-500" />
-              </div>
-              <CardTitle className="text-lg">{professional.nome}</CardTitle>
-              <CardDescription className="text-base font-medium text-primary">
-                {professional.profissao}
-              </CardDescription>
+        {projects.map((project) => (
+          <Card key={project.id} className="hover:shadow-lg transition-shadow">
+            <CardHeader>
+              <CardTitle className="text-lg">{project.nome_projeto}</CardTitle>
+              <CardDescription>{project.descricao}</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
-              <div className="flex items-center justify-center gap-1">
-                {[...Array(5)].map((_, i) => (
-                  <Star
-                    key={i}
-                    className={`w-4 h-4 ${
-                      i < Math.floor(professional.avaliacao)
-                        ? 'text-yellow-400 fill-current'
-                        : 'text-gray-300'
-                    }`}
-                  />
-                ))}
-                <span className="ml-2 text-sm text-muted-foreground">
-                  {professional.avaliacao} ({professional.totalAvaliacoes} avaliações)
-                </span>
-              </div>
-
-              <div className="space-y-2 text-sm">
-                <div className="flex items-center gap-2">
-                  <MapPin className="w-4 h-4 text-muted-foreground" />
-                  <span>{professional.localizacao}</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <Phone className="w-4 h-4 text-muted-foreground" />
-                  <span>{professional.telefone}</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <Mail className="w-4 h-4 text-muted-foreground" />
-                  <span className="truncate">{professional.email}</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <Award className="w-4 h-4 text-muted-foreground" />
-                  <span>{professional.projetos_concluidos} projetos concluídos</span>
-                </div>
-              </div>
-
-              <div className="flex items-center justify-between">
-                <Badge variant={professional.disponibilidade === 'Disponível' ? 'default' : 'secondary'}>
-                  {professional.disponibilidade}
+              <div className="flex justify-between items-center">
+                <Badge variant="outline">
+                  {project.status || 'Em Andamento'}
                 </Badge>
-                <span className="text-sm font-medium text-green-600">
-                  {professional.preco_medio}
+                <span className="text-sm text-gray-500">
+                  {new Date(project.data_criacao).toLocaleDateString('pt-BR')}
                 </span>
               </div>
-
-              <div className="space-y-2">
-                <h5 className="font-medium text-sm">Especialidades:</h5>
-                <div className="flex flex-wrap gap-1">
-                  {professional.especialidades.map((esp, index) => (
-                    <Badge key={index} variant="outline" className="text-xs">
-                      {esp}
-                    </Badge>
-                  ))}
+              
+              {project.materiais && project.materiais.length > 0 && (
+                <div>
+                  <h4 className="font-medium text-sm mb-2">Materiais Analisados:</h4>
+                  <div className="space-y-1">
+                    {project.materiais.slice(0, 3).map((material, index) => (
+                      <div key={index} className="text-xs bg-gray-50 p-2 rounded">
+                        {material.nome} - {material.quantidade} {material.unidade}
+                      </div>
+                    ))}
+                    {project.materiais.length > 3 && (
+                      <div className="text-xs text-gray-500">
+                        +{project.materiais.length - 3} materiais
+                      </div>
+                    )}
+                  </div>
                 </div>
-              </div>
-
-              <p className="text-sm text-muted-foreground">
-                {professional.descricao}
-              </p>
-
-              <div className="flex gap-2 pt-2">
-                <Button 
-                  variant="outline" 
-                  size="sm" 
-                  className="flex-1"
-                  onClick={() => alert(`Visualizando perfil completo de ${professional.nome}`)}
+              )}
+              
+              <div className="flex space-x-2">
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => handleAnalyzeProjectWithIA(project.id, project.nome_projeto, project.descricao)}
+                  disabled={loading}
                 >
-                  <Eye className="w-4 h-4 mr-1" />
-                  Ver Perfil
+                  <Brain className="w-4 h-4 mr-1" />
+                  Analisar IA
                 </Button>
-                <Button 
-                  size="sm" 
-                  className="flex-1"
-                  onClick={() => handleInviteProfessional(professional.id, professional.nome)}
+                <Button
+                  size="sm"
+                  onClick={() => handleRequestQuote(project.id)}
+                  disabled={loading}
+                  className="bg-gradient-to-r from-green-600 to-blue-600 hover:from-green-700 hover:to-blue-700"
                 >
-                  <Send className="w-4 h-4 mr-1" />
-                  Convidar
+                  <Calculator className="w-4 h-4 mr-1" />
+                  Orçamento
                 </Button>
               </div>
             </CardContent>
           </Card>
         ))}
       </div>
+    </div>
+  )
 
-      {filteredProfessionals.length === 0 && (
-        <Card>
-          <CardContent className="text-center py-8">
-            <Users className="w-12 h-12 mx-auto text-muted-foreground mb-4" />
-            <h3 className="text-lg font-medium mb-2">Nenhum profissional encontrado</h3>
-            <p className="text-muted-foreground">
-              Tente ajustar os filtros de busca para encontrar profissionais.
-            </p>
-          </CardContent>
-        </Card>
-      )}
+  const renderQuotes = () => (
+    <div className="space-y-6">
+      {loading && <div className="text-center text-blue-500">Carregando...</div>}
+      {error && <div className="text-center text-red-500">Erro: {error}</div>}
+      
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {quotes.map((quote) => (
+          <Card key={quote.id} className="hover:shadow-lg transition-shadow">
+            <CardHeader>
+              <CardTitle className="text-lg">Orçamento #{quote.id.slice(0, 8)}</CardTitle>
+              <CardDescription>Projeto: {quote.projeto_nome}</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="flex justify-between items-center">
+                <Badge 
+                  variant={quote.status === 'Aceito' ? 'default' : 'secondary'}
+                  className={quote.status === 'Aceito' ? 'bg-green-100 text-green-800' : ''}
+                >
+                  {quote.status}
+                </Badge>
+                <span className="text-sm text-gray-500">
+                  {new Date(quote.data_solicitacao).toLocaleDateString('pt-BR')}
+                </span>
+              </div>
+              
+              {quote.valor_total && (
+                <div className="text-lg font-bold text-green-600">
+                  R$ {quote.valor_total.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+                </div>
+              )}
+              
+              {quote.status === 'Respondido' && (
+                <Button
+                  size="sm"
+                  onClick={() => handleAcceptQuote(quote.id)}
+                  disabled={loading}
+                  className="w-full bg-gradient-to-r from-green-600 to-blue-600 hover:from-green-700 hover:to-blue-700"
+                >
+                  <CheckCircle className="w-4 h-4 mr-1" />
+                  Aceitar Orçamento
+                </Button>
+              )}
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+    </div>
+  )
+
+  const renderWorks = () => (
+    <div className="space-y-6">
+      <Card>
+        <CardHeader>
+          <CardTitle>Obras em Andamento</CardTitle>
+          <CardDescription>Acompanhe o progresso das suas obras</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <div className="space-y-4">
+            {[
+              { name: 'Casa Silva', progress: 75, status: 'Em Andamento', team: 8 },
+              { name: 'Edifício Central', progress: 45, status: 'Em Andamento', team: 15 },
+              { name: 'Reforma Apartamento', progress: 90, status: 'Finalizando', team: 4 }
+            ].map((work, index) => (
+              <div key={index} className="p-4 border rounded-lg">
+                <div className="flex justify-between items-center mb-2">
+                  <h3 className="font-medium">{work.name}</h3>
+                  <Badge variant={work.status === 'Finalizando' ? 'default' : 'secondary'}>
+                    {work.status}
+                  </Badge>
+                </div>
+                <div className="w-full bg-gray-200 rounded-full h-2 mb-2">
+                  <div 
+                    className="bg-gradient-to-r from-blue-600 to-purple-600 h-2 rounded-full" 
+                    style={{ width: `${work.progress}%` }}
+                  ></div>
+                </div>
+                <div className="flex justify-between text-sm text-gray-600">
+                  <span>{work.progress}% concluído</span>
+                  <span>{work.team} profissionais</span>
+                </div>
+              </div>
+            ))}
+          </div>
+        </CardContent>
+      </Card>
     </div>
   )
 
   const renderVitrineImoveis = () => (
     <div className="space-y-6">
       <div className="flex justify-between items-center">
-        <h2 className="text-2xl font-bold">Vitrine de Imóveis</h2>
-        <Button onClick={() => alert('Funcionalidade de cadastro de imóvel não implementada.')}>
-          <Plus className="w-4 h-4 mr-2" />
-          Cadastrar Imóvel
+        <div>
+          <h2 className="text-2xl font-bold text-gray-900">Vitrine de Imóveis</h2>
+          <p className="text-gray-600">Encontre o imóvel ideal para você</p>
+        </div>
+        <Button className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700">
+          <Plus className="h-4 w-4 mr-2" />
+          Anunciar Imóvel
         </Button>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center">
+            <Filter className="h-5 w-5 mr-2" />
+            Filtros
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+            <Select defaultValue="todos">
+              <SelectTrigger>
+                <SelectValue placeholder="Tipo" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="todos">Todos os tipos</SelectItem>
+                <SelectItem value="apartamento">Apartamento</SelectItem>
+                <SelectItem value="casa">Casa</SelectItem>
+                <SelectItem value="comercial">Comercial</SelectItem>
+              </SelectContent>
+            </Select>
+            <Select defaultValue="todos">
+              <SelectTrigger>
+                <SelectValue placeholder="Status" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="todos">Todos os status</SelectItem>
+                <SelectItem value="concluido">Concluído</SelectItem>
+                <SelectItem value="construcao">Em Construção</SelectItem>
+                <SelectItem value="lancamento">Lançamento</SelectItem>
+              </SelectContent>
+            </Select>
+            <Input placeholder="Localização..." />
+            <Input placeholder="Preço máximo..." />
+          </div>
+        </CardContent>
+      </Card>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {properties.map((property) => (
-          <Card key={property.id} className="hover:shadow-lg transition-all duration-300">
-            <div className="aspect-video bg-gray-200 rounded-t-lg flex items-center justify-center">
-              <Home className="w-16 h-16 text-gray-400" />
+          <Card key={property.id} className="hover:shadow-lg transition-all duration-300 hover:-translate-y-1">
+            <div className="relative">
+              <div className="h-48 bg-gradient-to-br from-blue-400 to-purple-500 rounded-t-lg flex items-center justify-center">
+                <Building2 className="h-16 w-16 text-white opacity-50" />
+              </div>
+              <Badge 
+                className={`absolute top-2 right-2 ${
+                  property.status === 'Concluído' ? 'bg-green-100 text-green-800' : 
+                  property.status === 'Em Construção' ? 'bg-yellow-100 text-yellow-800' : 
+                  'bg-blue-100 text-blue-800'
+                }`}
+              >
+                {property.status}
+              </Badge>
             </div>
-            <CardHeader>
-              <div className="flex justify-between items-start">
+            <CardContent className="p-6">
+              <div className="space-y-4">
                 <div>
-                  <CardTitle className="text-lg">{property.titulo}</CardTitle>
-                  <CardDescription>{property.endereco}</CardDescription>
+                  <h3 className="text-lg font-semibold text-gray-900">{property.titulo}</h3>
+                  <p className="text-sm text-gray-600">{property.endereco}</p>
                 </div>
-                <Badge variant={property.status === 'Concluído' ? 'default' : 'secondary'}>
-                  {property.status}
-                </Badge>
-              </div>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="grid grid-cols-2 gap-4 text-sm">
-                <div>
-                  <span className="text-muted-foreground">Tipo:</span>
-                  <span className="ml-2 font-medium">{property.tipo}</span>
-                </div>
-                <div>
-                  <span className="text-muted-foreground">Área:</span>
-                  <span className="ml-2 font-medium">{property.area}m²</span>
-                </div>
-                <div>
-                  <span className="text-muted-foreground">Quartos:</span>
-                  <span className="ml-2 font-medium">{property.quartos}</span>
-                </div>
-                <div>
-                  <span className="text-muted-foreground">Banheiros:</span>
-                  <span className="ml-2 font-medium">{property.banheiros}</span>
-                </div>
-              </div>
 
-              {property.status === 'Em Construção' && (
+                <div className="flex justify-between items-center">
+                  <div className="text-2xl font-bold text-green-600">
+                    R$ {property.preco.toLocaleString('pt-BR')}
+                  </div>
+                  <Badge variant="outline">{property.tipo}</Badge>
+                </div>
+
+                <div className="grid grid-cols-3 gap-4 text-sm text-gray-600">
+                  <div className="text-center">
+                    <div className="font-semibold">{property.area}m²</div>
+                    <div>Área</div>
+                  </div>
+                  <div className="text-center">
+                    <div className="font-semibold">{property.quartos}</div>
+                    <div>Quartos</div>
+                  </div>
+                  <div className="text-center">
+                    <div className="font-semibold">{property.vagas}</div>
+                    <div>Vagas</div>
+                  </div>
+                </div>
+
+                {property.status === 'Em Construção' && (
+                  <div>
+                    <div className="flex justify-between text-sm text-gray-600 mb-1">
+                      <span>Progresso da obra</span>
+                      <span>{property.progresso}%</span>
+                    </div>
+                    <div className="w-full bg-gray-200 rounded-full h-2">
+                      <div 
+                        className="bg-gradient-to-r from-blue-600 to-purple-600 h-2 rounded-full" 
+                        style={{ width: `${property.progresso}%` }}
+                      ></div>
+                    </div>
+                    <div className="text-xs text-gray-500 mt-1">
+                      Previsão: {new Date(property.previsao_entrega).toLocaleDateString('pt-BR')}
+                    </div>
+                  </div>
+                )}
+
                 <div className="space-y-2">
-                  <div className="flex justify-between text-sm">
-                    <span>Progresso da Obra</span>
-                    <span>{property.progresso}%</span>
+                  <div className="text-sm">
+                    <span className="font-medium">Construtora:</span> {property.construtora}
                   </div>
-                  <div className="w-full bg-gray-200 rounded-full h-2">
-                    <div 
-                      className="bg-blue-600 h-2 rounded-full transition-all duration-300" 
-                      style={{ width: `${property.progresso}%` }}
-                    ></div>
+                  <div className="text-sm">
+                    <span className="font-medium">Arquiteto:</span> {property.arquiteto}
                   </div>
-                  <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                    <Calendar className="w-4 h-4" />
-                    <span>Previsão de entrega: {new Date(property.previsao_entrega).toLocaleDateString()}</span>
+                  <div className="text-sm">
+                    <span className="font-medium">Corretores:</span> {property.corretores.join(', ')}
                   </div>
                 </div>
-              )}
 
-              <div className="space-y-2">
-                <h5 className="font-medium text-sm">Profissionais Envolvidos:</h5>
-                <div className="text-sm space-y-1">
-                  <div><span className="text-muted-foreground">Arquiteto:</span> {property.arquiteto}</div>
-                  <div><span className="text-muted-foreground">Engenheiro:</span> {property.engenheiro}</div>
-                  <div><span className="text-muted-foreground">Construtora:</span> {property.construtora}</div>
-                </div>
-              </div>
-
-              <div className="space-y-2">
-                <h5 className="font-medium text-sm">Corretores Disponíveis:</h5>
-                <div className="flex flex-wrap gap-1">
-                  {property.corretores.map((corretor, index) => (
-                    <Badge key={index} variant="outline" className="text-xs">
-                      {corretor}
-                    </Badge>
-                  ))}
-                </div>
-              </div>
-
-              <div className="flex justify-between items-center pt-2">
-                <div className="text-2xl font-bold text-green-600">
-                  R$ {property.preco.toLocaleString()}
-                </div>
-                <div className="flex gap-2">
-                  <Button variant="outline" size="sm">
-                    <Eye className="w-4 h-4 mr-1" />
+                <div className="flex space-x-2">
+                  <Button variant="outline" className="flex-1">
+                    <Eye className="h-4 w-4 mr-2" />
                     Ver Detalhes
                   </Button>
-                  <Button size="sm">
-                    <Phone className="w-4 h-4 mr-1" />
+                  <Button className="flex-1 bg-gradient-to-r from-green-600 to-blue-600 hover:from-green-700 hover:to-blue-700">
+                    <Phone className="h-4 w-4 mr-2" />
                     Contatar
                   </Button>
                 </div>
@@ -821,469 +659,95 @@ function App() {
     </div>
   )
 
-  const renderFinanceiro = () => (
-    <div className="space-y-6">
-      <div className="flex justify-between items-center">
-        <h2 className="text-2xl font-bold">Gestão Financeira</h2>
-        <Button onClick={() => alert('Funcionalidade de nova transação não implementada.')}>
-          <Plus className="w-4 h-4 mr-2" />
-          Nova Transação
-        </Button>
-      </div>
-
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <Card className="hover:shadow-lg transition-shadow">
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Receitas do Mês</CardTitle>
-            <TrendingUp className="h-4 w-4 text-green-600" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold text-green-600">R$ 15.240,00</div>
-            <p className="text-xs text-muted-foreground">
-              +8% em relação ao mês anterior
-            </p>
-          </CardContent>
-        </Card>
-        
-        <Card className="hover:shadow-lg transition-shadow">
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Despesas do Mês</CardTitle>
-            <TrendingUp className="h-4 w-4 text-red-600 rotate-180" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold text-red-600">R$ 8.750,00</div>
-            <p className="text-xs text-muted-foreground">
-              -3% em relação ao mês anterior
-            </p>
-          </CardContent>
-        </Card>
-        
-        <Card className="hover:shadow-lg transition-shadow">
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Saldo Atual</CardTitle>
-            <DollarSign className="h-4 w-4 text-blue-600" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold text-blue-600">R$ 6.490,00</div>
-            <p className="text-xs text-muted-foreground">
-              Disponível em conta
-            </p>
-          </CardContent>
-        </Card>
-      </div>
-
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <Card>
-          <CardHeader>
-            <CardTitle>Receitas Recentes</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-4">
-              {[
-                { descricao: 'Projeto Casa Silva', valor: 5000, data: '2024-10-01', tipo: 'Serviço' },
-                { descricao: 'Consultoria Arquitetônica', valor: 2500, data: '2024-09-28', tipo: 'Consultoria' },
-                { descricao: 'Reforma Apartamento', valor: 7740, data: '2024-09-25', tipo: 'Serviço' }
-              ].map((receita, index) => (
-                <div key={index} className="flex items-center justify-between p-3 border rounded-lg">
-                  <div className="flex-1">
-                    <h4 className="font-medium">{receita.descricao}</h4>
-                    <p className="text-sm text-muted-foreground">{receita.tipo} • {receita.data}</p>
-                  </div>
-                  <div className="text-right">
-                    <div className="font-medium text-green-600">+R$ {receita.valor.toLocaleString()}</div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader>
-            <CardTitle>Despesas Recentes</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-4">
-              {[
-                { descricao: 'Materiais de Construção', valor: 3200, data: '2024-10-02', tipo: 'Material' },
-                { descricao: 'Combustível', valor: 450, data: '2024-10-01', tipo: 'Transporte' },
-                { descricao: 'Ferramentas', valor: 1100, data: '2024-09-30', tipo: 'Equipamento' }
-              ].map((despesa, index) => (
-                <div key={index} className="flex items-center justify-between p-3 border rounded-lg">
-                  <div className="flex-1">
-                    <h4 className="font-medium">{despesa.descricao}</h4>
-                    <p className="text-sm text-muted-foreground">{despesa.tipo} • {despesa.data}</p>
-                  </div>
-                  <div className="text-right">
-                    <div className="font-medium text-red-600">-R$ {despesa.valor.toLocaleString()}</div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </CardContent>
-        </Card>
-      </div>
-    </div>
-  )
-
-  const renderProjetos = () => (
-    <div className="space-y-6">
-      {loading && <div className="text-center text-blue-500">Carregando...</div>}
-      {error && <div className="text-center text-red-500">Erro: {error}</div>}
-      <div className="flex justify-between items-center">
-        <h2 className="text-2xl font-bold">Gerenciar Projetos</h2>
-        <Button onClick={handleCreateProject} disabled={loading || !newProjectName || !newProjectClient}>
-          <Upload className="w-4 h-4 mr-2" />
-          Novo Projeto
-        </Button>
-      </div>
-
-      <Card>
-        <CardHeader>
-          <CardTitle>Upload de Projeto com IA</CardTitle>
-          <CardDescription>
-            Faça upload de plantas, memoriais ou documentos. Nossa IA analisará automaticamente e extrairá a lista de materiais.
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <Label htmlFor="project-name">Nome do Projeto</Label>
-              <Input id="project-name" placeholder="Ex: Casa Residencial - São Paulo" value={newProjectName} onChange={(e) => setNewProjectName(e.target.value)} />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="client">Cliente</Label>
-              <Input id="client" placeholder="Nome do cliente" value={newProjectClient} onChange={(e) => setNewProjectClient(e.target.value)} />
-            </div>
-          </div>
-          
-          <div className="space-y-2">
-            <Label htmlFor="description">Descrição</Label>
-            <Textarea id="description" placeholder="Descreva o projeto..." value={newProjectDescription} onChange={(e) => setNewProjectDescription(e.target.value)} />
-          </div>
-          
-          <div className="border-2 border-dashed border-gray-300 rounded-lg p-8 text-center hover:border-gray-400 transition-colors">
-            <Upload className="w-12 h-12 mx-auto text-gray-400 mb-4" />
-            <p className="text-lg font-medium">Arraste arquivos aqui ou clique para selecionar</p>
-            <p className="text-sm text-muted-foreground">Suporte para PDF, DWG, JPG, PNG (máx. 50MB)</p>
-            <Button variant="outline" className="mt-4" onClick={() => alert('Funcionalidade de upload de arquivo não implementada neste protótipo.')}>Selecionar Arquivos</Button>
-          </div>
-          
-          <div className="flex items-center gap-2 p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
-            <Brain className="w-5 h-5 text-blue-600" />
-            <span className="text-sm">A IA analisará automaticamente os documentos e gerará a lista de materiais</span>
-          </div>
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader>
-          <CardTitle>Projetos Existentes</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="space-y-4">
-            {projects.map((project) => (
-              <div key={project.id} className="flex items-center justify-between p-4 border rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
-                <div className="flex-1">
-                  <h4 className="font-medium">{project.nome_projeto}</h4>
-                  <p className="text-sm text-muted-foreground">Cliente: {project.cliente?.nome || 'N/A'}</p>
-                  <div className="flex items-center gap-2 mt-2">
-                    <Badge variant={project.status === 'Concluído' ? 'default' : 'secondary'}>
-                      {project.status}
-                    </Badge>
-                  </div>
-                  {project.materiais && project.materiais.length > 0 && (
-                    <div className="mt-2 text-sm text-muted-foreground">
-                      Materiais identificados: {project.materiais.length}
-                    </div>
-                  )}
-                </div>
-                <div className="flex gap-2">
-                  <Button variant="outline" size="sm" onClick={() => alert(`Detalhes do Projeto ${project.nome_projeto}`)}>Ver Detalhes</Button>
-                  <Button size="sm" onClick={() => handleAnalyzeProjectWithIA(project.id, project.nome_projeto, project.descricao)} disabled={loading}>
-                    <Brain className="w-4 h-4 mr-1" />
-                    Analisar com IA
-                  </Button>
-                  <Button variant="outline" size="sm" onClick={() => handleRequestQuote(project.id)} disabled={loading}>
-                    <Calculator className="w-4 h-4 mr-1" />
-                    Solicitar Orçamento
-                  </Button>
-                </div>
-              </div>
-            ))}
-          </div>
-        </CardContent>
-      </Card>
-    </div>
-  )
-
-  const renderOrcamentos = () => (
-    <div className="space-y-6">
-      {loading && <div className="text-center text-blue-500">Carregando...</div>}
-      {error && <div className="text-center text-red-500">Erro: {error}</div>}
-      <div className="flex justify-between items-center">
-        <h2 className="text-2xl font-bold">Gerenciar Orçamentos</h2>
-      </div>
-
-      <Card>
-        <CardHeader>
-          <CardTitle>Solicitar Orçamento com IA</CardTitle>
-          <CardDescription>
-            Selecione um projeto e nossa IA encontrará as melhores opções de lojas para você.
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <Label htmlFor="project-select">Projeto</Label>
-              <Select value={selectedProjectId} onValueChange={setSelectedProjectId}>
-                <SelectTrigger>
-                  <SelectValue placeholder="Selecione um projeto" />
-                </SelectTrigger>
-                <SelectContent>
-                  {projects.map((project) => (
-                    <SelectItem key={project.id} value={project.id}>
-                      {project.nome_projeto}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="region">Região</Label>
-              <Select>
-                <SelectTrigger>
-                  <SelectValue placeholder="Selecione a região" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="sp">São Paulo</SelectItem>
-                  <SelectItem value="rj">Rio de Janeiro</SelectItem>
-                  <SelectItem value="mg">Minas Gerais</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-          </div>
-          
-          <div className="flex items-center gap-2 p-4 bg-green-50 dark:bg-green-900/20 rounded-lg">
-            <Brain className="w-5 h-5 text-green-600" />
-            <span className="text-sm">A IA selecionará automaticamente as lojas com melhor custo-benefício na sua região</span>
-          </div>
-          
-          <Button className="w-full" onClick={() => handleRequestQuote(selectedProjectId)} disabled={loading || !selectedProjectId}>
-            <Search className="w-4 h-4 mr-2" />
-            Buscar Melhores Orçamentos
-          </Button>
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader>
-          <CardTitle>Orçamentos Recebidos</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="space-y-4">
-            {quotes.map((quote) => (
-              <div key={quote.id} className="flex items-center justify-between p-4 border rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
-                <div className="flex-1">
-                  <h4 className="font-medium">{quote.loja?.nome_fantasia || 'N/A'}</h4>
-                  <p className="text-sm text-muted-foreground">{quote.projeto?.nome || 'N/A'}</p>
-                  <div className="flex items-center gap-2 mt-2">
-                    <Badge variant={quote.status === 'Aceito' ? 'default' : 'secondary'}>
-                      {quote.status}
-                    </Badge>
-                    <Clock className="w-4 h-4 text-muted-foreground" />
-                    <span className="text-sm text-muted-foreground">{new Date(quote.data_solicitacao).toLocaleString()}</span>
-                  </div>
-                </div>
-                <div className="text-right">
-                  <div className="text-lg font-bold">{quote.valor_total ? `R$ ${quote.valor_total.toFixed(2)}` : 'N/A'}</div>
-                  <div className="flex gap-2 mt-2">
-                    <Button variant="outline" size="sm" onClick={() => alert(`Detalhes do Orçamento ${quote.id}`)}>Ver Detalhes</Button>
-                    {quote.status === 'Solicitado' && (
-                      <Button size="sm" onClick={() => handleAcceptQuote(quote.id)} disabled={loading}>
-                        Aceitar
-                      </Button>
-                    )}
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </CardContent>
-      </Card>
-    </div>
-  )
-
-  const renderObras = () => (
-    <div className="space-y-6">
-      {loading && <div className="text-center text-blue-500">Carregando...</div>}
-      {error && <div className="text-center text-red-500">Erro: {error}</div>}
-      <div className="flex justify-between items-center">
-        <h2 className="text-2xl font-bold">Gerenciar Obras</h2>
-        <Button onClick={() => alert('Funcionalidade de Nova Obra não implementada.')}>
-          <HardHat className="w-4 h-4 mr-2" />
-          Nova Obra
-        </Button>
-      </div>
-
-      <Card>
-        <CardHeader>
-          <CardTitle>Obras em Andamento</CardTitle>
-          <CardDescription>
-            Acompanhe o progresso das obras e gerencie as equipes de profissionais.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <div className="space-y-6">
-            {projects.filter(p => p.status === 'Em Andamento').map((project) => (
-              <div key={project.id} className="border rounded-lg p-6 hover:shadow-lg transition-shadow">
-                <div className="flex justify-between items-start mb-4">
-                  <div>
-                    <h4 className="font-medium text-lg">{project.nome_projeto}</h4>
-                    <p className="text-sm text-muted-foreground">Cliente: {project.cliente?.nome || 'N/A'}</p>
-                  </div>
-                  <Badge>Em Andamento</Badge>
-                </div>
-                
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
-                  <div className="text-center p-3 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
-                    <div className="text-2xl font-bold text-blue-600">{project.progress || '65'}%</div>
-                    <div className="text-sm text-muted-foreground">Progresso</div>
-                  </div>
-                  <div className="text-center p-3 bg-green-50 dark:bg-green-900/20 rounded-lg">
-                    <div className="text-2xl font-bold text-green-600">{project.profissionais_count || '8'}</div>
-                    <div className="text-sm text-muted-foreground">Profissionais</div>
-                  </div>
-                  <div className="text-center p-3 bg-orange-50 dark:bg-orange-900/20 rounded-lg">
-                    <div className="text-2xl font-bold text-orange-600">{project.tarefas_pendentes || '3'}</div>
-                    <div className="text-sm text-muted-foreground">Tarefas Pendentes</div>
-                  </div>
-                </div>
-                
-                <div className="space-y-3">
-                  <h5 className="font-medium mt-4">Tarefas Recentes:</h5>
-                  <div className="space-y-2">
-                    <div className="flex items-center justify-between p-3 bg-slate-50 dark:bg-slate-800 rounded-lg">
-                      <div className="flex items-center gap-3">
-                        <CheckCircle className="w-5 h-5 text-green-600" />
-                        <span>Fundação concluída</span>
-                      </div>
-                      <span className="text-sm text-muted-foreground">João (Pedreiro)</span>
-                    </div>
-                    <div className="flex items-center justify-between p-3 bg-slate-50 dark:bg-slate-800 rounded-lg">
-                      <div className="flex items-center gap-3">
-                        <Clock className="w-5 h-5 text-orange-600" />
-                        <span>Instalação elétrica em andamento</span>
-                      </div>
-                      <span className="text-sm text-muted-foreground">Carlos (Eletricista)</span>
-                    </div>
-                    <div className="flex items-center justify-between p-3 bg-slate-50 dark:bg-slate-800 rounded-lg">
-                      <div className="flex items-center gap-3">
-                        <Clock className="w-5 h-5 text-blue-600" />
-                        <span>Pintura agendada</span>
-                      </div>
-                      <span className="text-sm text-muted-foreground">Maria (Pintora)</span>
-                    </div>
-                  </div>
-                </div>
-                
-                <div className="flex gap-2 mt-4">
-                  <Button variant="outline" size="sm" onClick={() => alert(`Detalhes da Obra ${project.nome_projeto}`)}>Ver Detalhes</Button>
-                  <Button variant="outline" size="sm" onClick={() => alert('Adicionar Tarefa não implementado.')}>Adicionar Tarefa</Button>
-                  <Button size="sm" onClick={() => alert('Atualizar Progresso não implementado.')}>Atualizar Progresso</Button>
-                </div>
-              </div>
-            ))}
-          </div>
-        </CardContent>
-      </Card>
-    </div>
-  )
-
   const renderContent = () => {
     switch (activeModule) {
       case 'dashboard':
-        return renderDashboard()
+        return <Dashboard userType={userType} />
       case 'projetos':
-        return renderProjetos()
+        return renderProjects()
       case 'orcamentos':
-        return renderOrcamentos()
+        return renderQuotes()
       case 'obras':
-        return renderObras()
+        return renderWorks()
       case 'vitrine-profissionais':
-        return renderVitrineProfissionais()
+        return <VitrineProfissionais />
       case 'vitrine-imoveis':
         return renderVitrineImoveis()
       case 'financeiro':
-        return renderFinanceiro()
+        return <GestaoFinanceira userType={userType} />
       default:
-        return renderDashboard()
+        return <Dashboard userType={userType} />
     }
   }
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50">
       {/* Header */}
-      <header className="border-b bg-card shadow-sm">
-        <div className="flex h-16 items-center px-6">
-          <div className="flex items-center gap-3">
-            <Building2 className="w-8 h-8 text-primary" />
-            <h1 className="text-xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
-              ConstroiVerse
-            </h1>
-            <Badge variant="outline" className="text-xs">
-              Beta
-            </Badge>
-          </div>
-          
-          <div className="ml-auto flex items-center gap-4">
-            <Select value={userType} onValueChange={setUserType}>
-              <SelectTrigger className="w-40">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="profissional">Profissional</SelectItem>
-                <SelectItem value="loja">Loja</SelectItem>
-                <SelectItem value="cliente">Cliente</SelectItem>
-                <SelectItem value="construtora">Construtora</SelectItem>
-              </SelectContent>
-            </Select>
+      <header className="bg-white shadow-sm border-b">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex justify-between items-center h-16">
+            <div className="flex items-center space-x-4">
+              <div className="flex items-center space-x-2">
+                <Building2 className="h-8 w-8 text-blue-600" />
+                <h1 className="text-2xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
+                  ConstroiVerse
+                </h1>
+              </div>
+            </div>
             
-            <Button variant="outline" size="sm">
-              <MessageSquare className="w-4 h-4" />
-            </Button>
-            
-            <Button variant="outline" size="sm">
-              <Settings className="w-4 h-4" />
-            </Button>
+            <div className="flex items-center space-x-4">
+              <Select value={userType} onValueChange={setUserType}>
+                <SelectTrigger className="w-40">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="Profissional">Profissional</SelectItem>
+                  <SelectItem value="Loja">Loja</SelectItem>
+                  <SelectItem value="Cliente">Cliente</SelectItem>
+                  <SelectItem value="Construtora">Construtora</SelectItem>
+                </SelectContent>
+              </Select>
+              
+              <Button variant="outline" size="sm">
+                <Settings className="h-4 w-4" />
+              </Button>
+            </div>
           </div>
         </div>
       </header>
 
-      <div className="flex">
-        {/* Sidebar */}
-        <aside className="w-64 border-r bg-card h-[calc(100vh-4rem)] shadow-sm">
-          <nav className="p-4">
-            <div className="space-y-2">
-              {userModules[userType]?.map((module) => (
-                <Button
-                  key={module.id}
-                  variant={activeModule === module.id ? "default" : "ghost"}
-                  className="w-full justify-start hover:scale-105 transition-transform"
-                  onClick={() => setActiveModule(module.id)}
-                >
-                  {module.icon}
-                  {module.name}
-                </Button>
-              ))}
-            </div>
-          </nav>
-        </aside>
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div className="flex gap-8">
+          {/* Sidebar */}
+          <div className="w-64 flex-shrink-0">
+            <Card className="sticky top-8">
+              <CardContent className="p-4">
+                <nav className="space-y-2">
+                  {userModules[userType]?.map((module) => (
+                    <Button
+                      key={module.id}
+                      variant={activeModule === module.id ? "default" : "ghost"}
+                      className={`w-full justify-start ${
+                        activeModule === module.id 
+                          ? 'bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700' 
+                          : 'hover:bg-gray-100'
+                      }`}
+                      onClick={() => setActiveModule(module.id)}
+                    >
+                      {module.icon}
+                      <span className="ml-2">{module.name}</span>
+                    </Button>
+                  ))}
+                </nav>
+              </CardContent>
+            </Card>
+          </div>
 
-        {/* Main Content */}
-        <main className="flex-1 p-6 overflow-auto">
-          {renderContent()}
-        </main>
+          {/* Main Content */}
+          <div className="flex-1">
+            {renderContent()}
+          </div>
+        </div>
       </div>
     </div>
   )
